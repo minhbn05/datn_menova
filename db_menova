@@ -1,0 +1,426 @@
+CREATE DATABASE dbmenova
+USE dbmenova
+
+CREATE TABLE roles (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    ma_role VARCHAR(50) UNIQUE,
+    ten_role NVARCHAR(100),
+
+    created_at DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    username VARCHAR(100) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+
+    ho_ten NVARCHAR(255),
+    so_dien_thoai VARCHAR(20),
+
+    avatar_url NVARCHAR(500),
+
+    gioi_tinh VARCHAR(20),
+
+    ngay_sinh DATE,
+
+    trang_thai VARCHAR(30) DEFAULT 'ACTIVE',
+
+    role_id BIGINT,
+
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_USERS_ROLE
+    FOREIGN KEY(role_id) REFERENCES roles(id)
+);
+
+CREATE TABLE user_addresses (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    user_id BIGINT,
+
+    tinh_thanh NVARCHAR(100),
+    quan_huyen NVARCHAR(100),
+    phuong_xa NVARCHAR(100),
+
+    dia_chi_chi_tiet NVARCHAR(255),
+
+    mac_dinh BIT DEFAULT 0,
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_ADDRESS_USER
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE style_profiles (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    user_id BIGINT UNIQUE,
+
+    mau_yeu_thich NVARCHAR(100),
+
+    form_yeu_thich NVARCHAR(100),
+
+    phong_cach_yeu_thich NVARCHAR(100),
+
+    occasion_yeu_thich NVARCHAR(100),
+
+    muc_ngan_sach VARCHAR(50),
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_STYLE_USER
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE occasions (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    ma_occasion VARCHAR(50),
+
+    ten_occasion NVARCHAR(100),
+
+    mo_ta NVARCHAR(500)
+);
+
+CREATE TABLE colors (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    ten_mau NVARCHAR(100),
+
+    ma_hex VARCHAR(20)
+);
+
+CREATE TABLE shirt_forms (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    ten_form NVARCHAR(100),
+
+    mo_ta NVARCHAR(255)
+);
+
+CREATE TABLE sizes (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    ma_size VARCHAR(20),
+
+    vong_nguc_cm DECIMAL(5,2),
+
+    vai_cm DECIMAL(5,2),
+
+    mo_ta NVARCHAR(255)
+);
+
+CREATE TABLE brands (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    ten_thuong_hieu NVARCHAR(255),
+
+    logo_url NVARCHAR(500),
+
+    mo_ta NVARCHAR(1000)
+);
+
+CREATE TABLE products (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    ma_san_pham VARCHAR(100) UNIQUE,
+
+    ten_san_pham NVARCHAR(255),
+
+    mo_ta NVARCHAR(MAX),
+
+    brand_id BIGINT,
+
+    form_id BIGINT,
+
+    chat_lieu NVARCHAR(255),
+
+    kieu_co_ao NVARCHAR(100),
+
+    kieu_tay_ao NVARCHAR(100),
+
+    muc_do_form VARCHAR(50),
+
+    gia DECIMAL(18,2),
+
+    gia_khuyen_mai DECIMAL(18,2),
+
+    so_luong_ton INT,
+
+    thumbnail_url NVARCHAR(500),
+
+    trang_thai VARCHAR(30) DEFAULT 'ACTIVE',
+
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_PRODUCT_BRAND
+    FOREIGN KEY(brand_id) REFERENCES brands(id),
+
+    CONSTRAINT FK_PRODUCT_FORM
+    FOREIGN KEY(form_id) REFERENCES shirt_forms(id)
+);
+
+CREATE TABLE product_colors (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    product_id BIGINT,
+
+    color_id BIGINT,
+
+    CONSTRAINT FK_PC_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id),
+
+    CONSTRAINT FK_PC_COLOR
+    FOREIGN KEY(color_id) REFERENCES colors(id)
+);
+
+CREATE TABLE product_sizes (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    product_id BIGINT,
+
+    size_id BIGINT,
+
+    so_luong INT,
+
+    CONSTRAINT FK_PS_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id),
+
+    CONSTRAINT FK_PS_SIZE
+    FOREIGN KEY(size_id) REFERENCES sizes(id)
+);
+
+CREATE TABLE product_occasions (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    product_id BIGINT,
+
+    occasion_id BIGINT,
+
+    diem_phu_hop INT,
+
+    CONSTRAINT FK_PO_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id),
+
+    CONSTRAINT FK_PO_OCCASION
+    FOREIGN KEY(occasion_id) REFERENCES occasions(id)
+);
+
+CREATE TABLE product_images (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    product_id BIGINT,
+
+    image_url NVARCHAR(500),
+
+    la_anh_chinh BIT DEFAULT 0,
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_PI_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id)
+);
+
+CREATE TABLE carts (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    user_id BIGINT UNIQUE,
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_CART_USER
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE cart_items (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    cart_id BIGINT,
+
+    product_id BIGINT,
+
+    size_id BIGINT,
+
+    so_luong INT,
+
+    gia DECIMAL(18,2),
+
+    CONSTRAINT FK_CI_CART
+    FOREIGN KEY(cart_id) REFERENCES carts(id),
+
+    CONSTRAINT FK_CI_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id),
+
+    CONSTRAINT FK_CI_SIZE
+    FOREIGN KEY(size_id) REFERENCES sizes(id)
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    user_id BIGINT,
+
+    tong_tien DECIMAL(18,2),
+
+    phi_van_chuyen DECIMAL(18,2),
+
+    giam_gia DECIMAL(18,2),
+
+    thanh_tien DECIMAL(18,2),
+
+    phuong_thuc_thanh_toan VARCHAR(50),
+
+    trang_thai_thanh_toan VARCHAR(50),
+
+    trang_thai_don_hang VARCHAR(50),
+
+    ghi_chu NVARCHAR(1000),
+
+    dia_chi_giao_hang NVARCHAR(1000),
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_ORDER_USER
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE order_items (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    order_id BIGINT,
+
+    product_id BIGINT,
+
+    size_id BIGINT,
+
+    so_luong INT,
+
+    don_gia DECIMAL(18,2),
+
+    tong_tien DECIMAL(18,2),
+
+    CONSTRAINT FK_OI_ORDER
+    FOREIGN KEY(order_id) REFERENCES orders(id),
+
+    CONSTRAINT FK_OI_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id),
+
+    CONSTRAINT FK_OI_SIZE
+    FOREIGN KEY(size_id) REFERENCES sizes(id)
+);
+
+CREATE TABLE user_behaviors (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    user_id BIGINT,
+
+    product_id BIGINT,
+
+    hanh_dong VARCHAR(50),
+
+    thoi_gian_xem_giay INT,
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_UB_USER
+    FOREIGN KEY(user_id) REFERENCES users(id),
+
+    CONSTRAINT FK_UB_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id)
+);
+
+CREATE TABLE favorites (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    user_id BIGINT,
+
+    product_id BIGINT,
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_FAV_USER
+    FOREIGN KEY(user_id) REFERENCES users(id),
+
+    CONSTRAINT FK_FAV_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id)
+);
+
+CREATE TABLE recommendation_rules (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    occasion_id BIGINT,
+
+    mau_uu_tien_id BIGINT,
+
+    form_uu_tien_id BIGINT,
+
+    diem_toi_thieu INT,
+
+    muc_do_uu_tien INT,
+
+    mo_ta NVARCHAR(1000),
+
+    CONSTRAINT FK_RR_OCCASION
+    FOREIGN KEY(occasion_id) REFERENCES occasions(id)
+);
+
+CREATE TABLE user_wardrobes (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    user_id BIGINT,
+
+    product_id BIGINT,
+
+    so_lan_su_dung INT DEFAULT 0,
+
+    ngay_su_dung_gan_nhat DATE,
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_UW_USER
+    FOREIGN KEY(user_id) REFERENCES users(id),
+
+    CONSTRAINT FK_UW_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id)
+);
+
+CREATE TABLE missing_item_suggestions (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    user_id BIGINT,
+
+    san_pham_goi_y_id BIGINT,
+
+    ly_do_goi_y NVARCHAR(1000),
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_MIS_USER
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE reviews (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+
+    user_id BIGINT,
+
+    product_id BIGINT,
+
+    so_sao INT,
+
+    binh_luan NVARCHAR(2000),
+
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_REVIEW_USER
+    FOREIGN KEY(user_id) REFERENCES users(id),
+
+    CONSTRAINT FK_REVIEW_PRODUCT
+    FOREIGN KEY(product_id) REFERENCES products(id)
+);
